@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PontoCerto</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#1c1f26;
+  --surface:#262b35;
+  --surface2:#30364300;
+  --paper:#f4ecd8;
+  --paper-line:#e3d8bd;
+  --ink:#2b2924;
+  --amber:#e8a33d;
+  --rust:#c0533e;
+  --green:#6f9461;
+  --muted:#8b93a3;
+  --line:#3a4150;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  background:var(--bg);
+  color:var(--paper);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+}
+#app{
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  background:var(--bg);
+  padding:0 0 40px;
+  position:relative;
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 20px 14px;
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:0.5px;
+  display:flex; align-items:center; gap:10px;
+}
+.brand .dot{
+  width:10px; height:10px; border-radius:50%;
+  background:var(--amber);
+  box-shadow:0 0 0 4px rgba(232,163,61,0.18);
+}
+.backlink{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px; color:var(--muted);
+  text-decoration:none; cursor:pointer;
+  border:1px solid var(--line); border-radius:999px;
+  padding:6px 12px;
+}
+.backlink:active{ background:var(--surface); }
+
+/* ---------- Layout helpers ---------- */
+.screen{ padding:20px; }
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--amber); margin:0 0 6px;
+}
+h1.title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:26px; margin:0 0 4px; line-height:1.2;
+}
+p.sub{ color:var(--muted); font-size:14px; margin:0 0 20px; line-height:1.5;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  width:100%;
+  border:none; border-radius:14px;
+  padding:18px 18px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600; font-size:16px;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+  transition:transform .08s ease;
+}
+.btn:active{ transform:scale(0.98); }
+.btn-primary{ background:var(--amber); color:#1c1f26; }
+.btn-dark{ background:var(--surface); color:var(--paper); border:1px solid var(--line); }
+.btn-ghost{ background:transparent; color:var(--paper); border:1px solid var(--line); }
+.btn-rust{ background:var(--rust); color:#fff; }
+.btn-green{ background:var(--green); color:#10220f; }
+.btn-sm{ padding:10px 14px; font-size:13px; border-radius:10px; margin-bottom:8px; width:auto; }
+.btn-block-icon{ font-size:20px; }
+.btn[disabled]{ opacity:.4; cursor:not-allowed; }
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:12px;
+}
+.card-row{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px;
+}
+.card-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; }
+.card-meta{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-top:4px;}
+.avatar{
+  width:46px; height:46px; border-radius:10px; object-fit:cover;
+  background:var(--line); flex-shrink:0;
+  border:1px solid var(--line);
+}
+.avatar-fallback{
+  width:46px; height:46px; border-radius:10px;
+  background:var(--amber); color:#1c1f26;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px;
+  flex-shrink:0;
+}
+
+/* ---------- Steps ---------- */
+.steps{ display:flex; gap:6px; margin-bottom:22px; }
+.step-dot{
+  flex:1; height:4px; border-radius:4px; background:var(--line);
+}
+.step-dot.active{ background:var(--amber); }
+.step-dot.done{ background:var(--green); }
+
+.status-box{
+  border:1px dashed var(--line);
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  margin-bottom:16px;
+}
+.status-icon{ font-size:38px; margin-bottom:8px; display:block; }
+.status-title{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; margin-bottom:4px;}
+.status-text{ color:var(--muted); font-size:13px; line-height:1.5; }
+.status-text.err{ color:var(--rust); }
+.status-text.ok{ color:var(--green); }
+
+video{
+  width:100%; border-radius:14px; background:#000;
+  border:1px solid var(--line); margin-bottom:12px;
+  max-height:320px; object-fit:cover;
+}
+canvas{ display:none; }
+
+/* ---------- Ticket / stamp ---------- */
+.ticket-wrap{ margin:10px 0 20px; }
+.ticket{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:6px;
+  padding:22px 18px 26px;
+  position:relative;
+  font-family:'JetBrains Mono',monospace;
+  box-shadow:0 12px 30px rgba(0,0,0,0.35);
+}
+.ticket::before, .ticket::after{
+  content:"";
+  position:absolute; left:0; right:0; height:14px;
+  background-image: radial-gradient(circle, var(--bg) 5px, transparent 5.5px);
+  background-size: 22px 16px;
+  background-repeat: repeat-x;
+}
+.ticket::before{ top:-7px; }
+.ticket::after{ bottom:-7px; }
+.ticket-row{ display:flex; justify-content:space-between; font-size:12px; padding:5px 0; border-bottom:1px dotted var(--paper-line); }
+.ticket-row:last-child{ border-bottom:none; }
+.ticket-label{ color:#8a7f68; text-transform:uppercase; letter-spacing:1px; font-size:10px; }
+.ticket-photo{
+  width:100%; max-width:140px; border-radius:6px; margin:10px auto 6px; display:block;
+  border:1px solid var(--paper-line);
+}
+.stamp{
+  display:inline-block;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700; font-size:22px; letter-spacing:3px;
+  border:3px double currentColor;
+  padding:8px 18px;
+  border-radius:8px;
+  transform:rotate(-7deg) scale(1);
+  margin:14px auto 4px; display:block; width:fit-content;
+  text-transform:uppercase;
+  animation: stampDown .45s cubic-bezier(.2,1.4,.4,1);
+}
+.stamp.entrada{ color:var(--green); }
+.stamp.saida{ color:var(--rust); }
+@keyframes stampDown{
+  0%{ transform:rotate(-7deg) scale(3); opacity:0; }
+  60%{ opacity:1; }
+  100%{ transform:rotate(-7deg) scale(1); opacity:1; }
+}
+
+/* ---------- Forms ---------- */
+label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-family:'JetBrains Mono',monospace; letter-spacing:1px; text-transform:uppercase;}
+input[type=text], input[type=password], input[type=tel], input[type=date]{
+  width:100%; padding:13px 14px; border-radius:10px;
+  border:1px solid var(--line); background:var(--surface); color:var(--paper);
+  font-size:15px; margin-bottom:14px; font-family:'Inter',sans-serif;
+}
+input::placeholder{ color:var(--muted); }
+
+/* ---------- Tabs ---------- */
+.tabs{ display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+.tab{
+  flex:1; text-align:center; padding:12px 4px; font-family:'Space Grotesk',sans-serif;
+  font-weight:600; font-size:13px; color:var(--muted); cursor:pointer;
+  border-bottom:2px solid transparent;
+}
+.tab.active{ color:var(--amber); border-bottom-color:var(--amber); }
+
+.pill{
+  display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px;
+  padding:3px 9px; border-radius:999px; letter-spacing:1px;
+}
+.pill-entrada{ background:rgba(111,148,97,0.18); color:var(--green); }
+.pill-saida{ background:rgba(192,83,62,0.18); color:#e08877; }
+
+.record-photo{ width:38px; height:38px; border-radius:8px; object-fit:cover; border:1px solid var(--line); }
+
+.tiny{ font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+.link{ color:var(--amber); text-decoration:none; }
+.empty{
+  text-align:center; padding:40px 20px; color:var(--muted); font-size:14px;
+}
+.fab-add{
+  position:fixed; bottom:24px; right:calc(50% - 240px + 20px);
+  width:56px; height:56px; border-radius:50%; background:var(--amber);
+  color:#1c1f26; border:none; font-size:26px; font-weight:700;
+  box-shadow:0 8px 20px rgba(0,0,0,.4); cursor:pointer; z-index:50;
+}
+@media (max-width:480px){
+  .fab-add{ right:20px; }
+}
+.helpbox{
+  border:1px solid var(--line); border-radius:12px; padding:14px;
+  font-size:12px; color:var(--muted); line-height:1.6; margin-top:10px;
+}
+.helpbox b{ color:var(--paper); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= STORAGE ================= */
+const SHARED = true; // dispositivo central compartilhado
+async function getData(key, fallback){
+  try{
+    const r = await window.storage.get(key, SHARED);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function setData(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), SHARED); }catch(e){ console.error('storage error', e); }
+}
+
+let state = {
+  employees: [],
+  records: [],
+  config: { adminPin: '1234' },
+  view: 'home',
+  clock: { step:'select', employee:null, photo:null, location:null, type:null, verified:false, verifyMethod:null },
+  enroll: { name:'', photo:null, credentialId:null, nfcId:null },
+  adminTab: 'registros',
+  filterEmployee: 'all'
+};
+
+async function loadAll(){
+  state.employees = await getData('employees', []);
+  state.records = await getData('records', []);
+  state.config = await getData('config', { adminPin: '1234' });
+}
+
+/* ================= HELPERS ================= */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function fmtDateTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString('pt-BR') + '  ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('pt-BR'); }
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}); }
+function initials(name){
+  return name.trim().split(/\s+/).slice(0,2).map(p=>p[0].toUpperCase()).join('');
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function bufToB64(buf){
+  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+}
+function b64ToBuf(b64){
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+/* ================= ROUTER ================= */
+function go(view){ state.view = view; render(); window.scrollTo(0,0); }
+function render(){
+  const app = document.getElementById('app');
+  switch(state.view){
+    case 'home': app.innerHTML = renderHome(); break;
+    case 'clock': app.innerHTML = renderClock(); afterRenderClock(); break;
+    case 'adminLogin': app.innerHTML = renderAdminLogin(); break;
+    case 'admin': app.innerHTML = renderAdmin(); break;
+    case 'enroll': app.innerHTML = renderEnroll(); afterRenderEnroll(); break;
+    case 'recordDetail': app.innerHTML = renderRecordDetail(); break;
+    default: app.innerHTML = renderHome();
+  }
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+  </div>
+  <div class="screen">
+    <div class="eyebrow">Terminal de ponto</div>
+    <h1 class="title">Bom te ver.</h1>
+    <p class="sub">Selecione uma opção abaixo. Os registros de entrada e saída usam a localização atual deste aparelho.</p>
+
+    <button class="btn btn-primary" onclick="startClock()">
+      <span>Bater ponto</span><span class="btn-block-icon">→</span>
+    </button>
+    <button class="btn btn-dark" onclick="go('adminLogin')">
+      <span>Painel do administrador</span><span class="btn-block-icon">⚙</span>
+    </button>
+
+    <div class="helpbox">
+      <b>Como funciona a verificação:</b><br>
+      • <b>NFC</b> — aproxime o crachá/cartão do funcionário para identificá-lo automaticamente (requer Chrome no Android, fora de sandbox).<br>
+      • <b>Digital / Facial</b> — usa o sensor biométrico real do aparelho (impressão digital ou reconhecimento facial do Android/iOS) para confirmar que é uma pessoa autorizada neste terminal.<br>
+      • <b>Foto</b> — registra uma foto no momento da batida, para o administrador confirmar visualmente.<br>
+      • <b>Localização</b> — usa o GPS real do aparelho no instante do registro.
+    </div>
+  </div>
+  `;
+}
+
+/* ================= CLOCK FLOW ================= */
+function startClock(){
+  state.clock = { step:'select', employee:null, photo:null, location:null, type:null, verified:false, verifyMethod:null, nfcId:null };
+  go('clock');
+}
+
+function renderSteps(active){
+  const steps=['select','verify','photo','confirm'];
+  const idx = steps.indexOf(active);
+  return `<div class="steps">` + steps.map((s,i)=>{
+    let cls='step-dot';
+    if(i<idx) cls+=' done';
+    if(i===idx) cls+=' active';
+    return `<div class="${cls}"></div>`;
+  }).join('') + `</div>`;
+}
+
+function renderClock(){
+  const c = state.clock;
+  let body = '';
+
+  if(c.step === 'select'){
+    body = `
+    <div class="eyebrow">Passo 1 de 4</div>
+    <h1 class="title">Quem é você?</h1>
+    <p class="sub">Toque no seu nome, ou aproxime seu crachá NFC.</p>
+
+    <button class="btn btn-ghost" onclick="scanNfcForClock()">
+      <span>📡 Aproximar crachá (NFC)</span><span id="nfc-clock-status" class="tiny"></span>
+    </button>
+
+    ${ state.employees.length === 0 ? `<div class="empty">Nenhum funcionário cadastrado ainda.<br>Peça ao administrador para te cadastrar.</div>` :
+      state.employees.map(e => `
+      <div class="card" onclick="selectEmployee('${e.id}')" style="cursor:pointer;">
+        <div class="card-row">
+          ${e.photo ? `<img class="avatar" src="${e.photo}">` : `<div class="avatar-fallback">${initials(e.name)}</div>`}
+          <div style="flex:1;">
+            <div class="card-title">${escapeHtml(e.name)}</div>
+            <div class="card-meta">${e.credentialId ? '🔐 biometria cadastrada' : '— sem biometria'} ${e.nfcId ? ' · 📡 NFC' : ''}</div>
+          </div>
+          <span style="color:var(--muted)">→</span>
+        </div>
+      </div>
+      `).join('')
+    }
+    `;
+  }
+
+  else if(c.step === 'verify'){
+    body = `
+    <div class="eyebrow">Passo 2 de 4 · ${escapeHtml(c.employee.name)}</div>
+    <h1 class="title">Confirme sua identidade</h1>
+    <p class="sub">Use a digital ou reconhecimento facial do aparelho para confirmar que é você operando este terminal.</p>
+
+    <div class="status-box" id="verify-box">
+      <span class="status-icon">🔒</span>
+      <div class="status-title">Verificação biométrica</div>
+      <div class="status-text" id="verify-text">Toque no botão abaixo e siga a instrução do seu aparelho (digital ou rosto).</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="runBiometric()">
+      <span>👆 Verificar digital / rosto</span><span>→</span>
+    </button>
+    <button class="btn btn-ghost" onclick="skipVerification()">
+      <span>Pular verificação biométrica</span><span>›</span>
+    </button>
+    `;
+  }
+
+  else if(c.step === 'photo'){
+    body = `
+    <div class="eyebrow">Passo 3 de 4 · ${escapeHtml(c.employee.name)}</div>
+    <h1 class="title">Foto do momento</h1>
+    <p class="sub">Posicione o rosto dentro da câmera. A foto fica registrada junto com o ponto.</p>
+
+    <video id="clockVideo" autoplay playsinline muted></video>
+    <canvas id="clockCanvas"></canvas>
+    <div id="cam-status" class="tiny" style="margin-bottom:10px;"></div>
+
+    <button class="btn btn-primary" onclick="capturePhoto()">
+      <span>📸 Capturar foto</span><span>→</span>
+    </button>
+    <button class="btn btn-ghost" onclick="skipPhoto()">
+      <span>Pular foto</span><span>›</span>
+    </button>
+    `;
+  }
+
+  else if(c.step === 'confirm'){
+    const last = lastRecordFor(c.employee.id);
+    const nextType = c.type || (last && last.type === 'entrada' ? 'saida' : 'entrada');
+    c.type = nextType;
+    const label = nextType === 'entrada' ? 'ENTRADA' : 'SAÍDA';
+    const color = nextType === 'entrada' ? 'btn-green' : 'btn-rust';
+
+    body = `
+    <div class="eyebrow">Passo 4 de 4 · ${escapeHtml(c.employee.name)}</div>
+    <h1 class="title">Confirmar ${label.toLowerCase()}</h1>
+    <p class="sub">Confira os dados abaixo antes de registrar.</p>
+
+    <div class="card">
+      <div class="card-row" style="margin-bottom:10px;">
+        ${c.photo ? `<img class="avatar" src="${c.photo}">` : (c.employee.photo ? `<img class="avatar" src="${c.employee.photo}">` : `<div class="avatar-fallback">${initials(c.employee.name)}</div>`)}
+        <div style="flex:1;">
+          <div class="card-title">${escapeHtml(c.employee.name)}</div>
+          <div class="card-meta">Tipo: <span class="pill ${nextType==='entrada'?'pill-entrada':'pill-saida'}">${label}</span></div>
+        </div>
+      </div>
+      <div class="tiny">🕐 ${fmtDateTime(Date.now())}</div>
+      <div class="tiny" id="loc-line" style="margin-top:4px;">📍 Obtendo localização…</div>
+      <div class="tiny" style="margin-top:4px;">${c.verified ? '🔐 Biometria confirmada ('+c.verifyMethod+')' : '⚠️ Sem verificação biométrica'}</div>
+    </div>
+
+    <button class="btn ${color}" id="confirmBtn" onclick="confirmPunch()">
+      <span>✅ Registrar ${label.toLowerCase()}</span><span>→</span>
+    </button>
+    <button class="btn btn-ghost" onclick="startClock()">
+      <span>Cancelar</span><span>×</span>
+    </button>
+    `;
+  }
+
+  else if(c.step === 'done'){
+    const r = c.lastSavedRecord;
+    body = `
+    <div class="eyebrow">Concluído</div>
+    <h1 class="title">Ponto registrado</h1>
+    <p class="sub">Recibo do registro abaixo.</p>
+
+    <div class="ticket-wrap">
+      <div class="ticket">
+        <div class="stamp ${r.type}">${r.type==='entrada'?'Entrada':'Saída'}</div>
+        ${r.photo ? `<img class="ticket-photo" src="${r.photo}">` : ''}
+        <div class="ticket-row"><span class="ticket-label">Funcionário</span><span>${escapeHtml(r.employeeName)}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Data</span><span>${fmtDate(r.timestamp)}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Hora</span><span>${fmtTime(r.timestamp)}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Local</span><span>${r.locationLabel}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Verificação</span><span>${r.verifyMethod || 'não verificado'}</span></div>
+        <div class="ticket-row"><span class="ticket-label">ID</span><span>${r.id}</span></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="go('home')">
+      <span>Voltar ao início</span><span>→</span>
+    </button>
+    `;
+  }
+
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+    <span class="backlink" onclick="go('home')">Início</span>
+  </div>
+  <div class="screen">
+    ${state.clock.step!=='done' ? renderSteps(state.clock.step) : ''}
+    ${body}
+  </div>
+  `;
+}
+
+function afterRenderClock(){
+  if(state.clock.step === 'photo'){
+    startCamera();
+  }
+  if(state.clock.step === 'confirm'){
+    fetchLocation();
+  }
+}
+
+function selectEmployee(id){
+  state.clock.employee = state.employees.find(e=>e.id===id);
+  state.clock.step = 'verify';
+  render();
+}
+
+async function scanNfcForClock(){
+  const statusEl = document.getElementById('nfc-clock-status');
+  if(!('NDEFReader' in window)){
+    statusEl.textContent = 'NFC indisponível neste navegador/contexto';
+    return;
+  }
+  try{
+    statusEl.textContent = 'Aproxime o crachá…';
+    const reader = new NDEFReader();
+    await reader.scan();
+    reader.onreading = (event) => {
+      const id = event.serialNumber;
+      const emp = state.employees.find(e=>e.nfcId === id);
+      if(emp){
+        state.clock.employee = emp;
+        state.clock.step = 'verify';
+        render();
+      }else{
+        statusEl.textContent = 'Crachá não reconhecido: ' + id;
+      }
+    };
+  }catch(err){
+    statusEl.textContent = 'Erro NFC: ' + err.message;
+  }
+}
+
+async function runBiometric(){
+  const c = state.clock;
+  const textEl = document.getElementById('verify-text');
+  const boxEl = document.getElementById('verify-box');
+  if(!window.PublicKeyCredential){
+    textEl.textContent = 'Biometria via WebAuthn não suportada neste navegador.';
+    textEl.className = 'status-text err';
+    return;
+  }
+  textEl.textContent = 'Aguardando confirmação no aparelho…';
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const allow = c.employee.credentialId ? [{ id: b64ToBuf(c.employee.credentialId), type:'public-key' }] : [];
+    const cred = await navigator.credentials.get({
+      publicKey:{
+        challenge,
+        allowCredentials: allow,
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    if(cred){
+      c.verified = true;
+      c.verifyMethod = 'biometria do aparelho';
+      boxEl.querySelector('.status-icon').textContent = '✅';
+      boxEl.querySelector('.status-title').textContent = 'Verificado!';
+      textEl.textContent = 'Identidade confirmada com sucesso.';
+      textEl.className = 'status-text ok';
+      setTimeout(()=>{ c.step='photo'; render(); }, 700);
+    }
+  }catch(err){
+    textEl.textContent = 'Não foi possível verificar: ' + err.message + '. Você pode pular esta etapa.';
+    textEl.className = 'status-text err';
+  }
+}
+
+function skipVerification(){
+  state.clock.verified = false;
+  state.clock.verifyMethod = null;
+  state.clock.step = 'photo';
+  render();
+}
+
+let clockStream = null;
+async function startCamera(){
+  const video = document.getElementById('clockVideo');
+  const status = document.getElementById('cam-status');
+  try{
+    clockStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:'user' }, audio:false });
+    video.srcObject = clockStream;
+    status.textContent = '';
+  }catch(err){
+    status.textContent = 'Câmera indisponível: ' + err.message;
+    status.className = 'tiny status-text err';
+  }
+}
+function stopCamera(){
+  if(clockStream){
+    clockStream.getTracks().forEach(t=>t.stop());
+    clockStream = null;
+  }
+}
+function capturePhoto(){
+  const video = document.getElementById('clockVideo');
+  const canvas = document.getElementById('clockCanvas');
+  const size = 320;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const side = Math.min(vw,vh);
+  ctx.drawImage(video, (vw-side)/2, (vh-side)/2, side, side, 0, 0, size, size);
+  state.clock.photo = canvas.toDataURL('image/jpeg', 0.6);
+  stopCamera();
+  state.clock.step = 'confirm';
+  render();
+}
+function skipPhoto(){
+  stopCamera();
+  state.clock.photo = null;
+  state.clock.step = 'confirm';
+  render();
+}
+
+function fetchLocation(){
+  const line = document.getElementById('loc-line');
+  if(!navigator.geolocation){
+    state.clock.location = null;
+    line.textContent = '📍 Geolocalização não suportada';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const { latitude, longitude, accuracy } = pos.coords;
+    state.clock.location = { lat:latitude, lng:longitude, accuracy };
+    line.textContent = `📍 ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(accuracy)}m)`;
+    // tenta endereço legível
+    try{
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18`);
+      const j = await r.json();
+      if(j && j.display_name){
+        state.clock.locationLabel = j.display_name;
+        line.textContent = `📍 ${j.display_name}`;
+      }
+    }catch(e){ /* mantém coordenadas */ }
+  }, (err)=>{
+    state.clock.location = null;
+    line.textContent = '📍 Não foi possível obter localização: ' + err.message;
+  }, { enableHighAccuracy:true, timeout:10000 });
+}
+
+function lastRecordFor(employeeId){
+  const recs = state.records.filter(r=>r.employeeId===employeeId);
+  if(recs.length===0) return null;
+  return recs[recs.length-1];
+}
+
+async function confirmPunch(){
+  const c = state.clock;
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = true;
+  btn.querySelector('span').textContent = 'Registrando…';
+
+  let locationLabel = 'Localização não disponível';
+  let lat=null, lng=null;
+  if(c.location){
+    lat = c.location.lat; lng = c.location.lng;
+    locationLabel = c.locationLabel || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  }
+
+  const record = {
+    id: uid(),
+    employeeId: c.employee.id,
+    employeeName: c.employee.name,
+    type: c.type,
+    timestamp: Date.now(),
+    lat, lng,
+    locationLabel,
+    photo: c.photo,
+    verified: c.verified,
+    verifyMethod: c.verified ? c.verifyMethod : null
+  };
+
+  state.records.push(record);
+  await setData('records', state.records);
+
+  state.clock.lastSavedRecord = record;
+  state.clock.step = 'done';
+  render();
+}
+
+/* ================= ADMIN LOGIN ================= */
+function renderAdminLogin(){
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+    <span class="backlink" onclick="go('home')">Início</span>
+  </div>
+  <div class="screen">
+    <div class="eyebrow">Acesso restrito</div>
+    <h1 class="title">Painel do administrador</h1>
+    <p class="sub">Digite o PIN de administrador para ver e gerenciar os registros.</p>
+
+    <label>PIN</label>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="8" onkeydown="if(event.key==='Enter') tryAdminLogin()">
+    <div id="pinError" class="status-text err tiny" style="margin-bottom:10px;"></div>
+
+    <button class="btn btn-primary" onclick="tryAdminLogin()">
+      <span>Entrar</span><span>→</span>
+    </button>
+    <div class="helpbox">PIN padrão inicial: <b>1234</b>. Altere em Configurações depois de entrar.</div>
+  </div>
+  `;
+}
+function tryAdminLogin(){
+  const val = document.getElementById('pinInput').value;
+  if(val === state.config.adminPin){
+    go('admin');
+  }else{
+    document.getElementById('pinError').textContent = 'PIN incorreto.';
+  }
+}
+
+/* ================= ADMIN DASHBOARD ================= */
+function renderAdmin(){
+  let content = '';
+  if(state.adminTab === 'registros') content = renderRegistrosTab();
+  if(state.adminTab === 'funcionarios') content = renderFuncionariosTab();
+  if(state.adminTab === 'config') content = renderConfigTab();
+
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+    <span class="backlink" onclick="go('home')">Sair</span>
+  </div>
+  <div class="screen">
+    <div class="eyebrow">Administrador</div>
+    <h1 class="title">Painel de controle</h1>
+    <div class="tabs">
+      <div class="tab ${state.adminTab==='registros'?'active':''}" onclick="setAdminTab('registros')">Registros</div>
+      <div class="tab ${state.adminTab==='funcionarios'?'active':''}" onclick="setAdminTab('funcionarios')">Funcionários</div>
+      <div class="tab ${state.adminTab==='config'?'active':''}" onclick="setAdminTab('config')">Config</div>
+    </div>
+    ${content}
+  </div>
+  ${state.adminTab==='funcionarios' ? `<button class="fab-add" onclick="startEnroll()">+</button>` : ''}
+  `;
+}
+function setAdminTab(tab){ state.adminTab = tab; render(); }
+
+function renderRegistrosTab(){
+  const filterOpts = `<option value="all">Todos os funcionários</option>` +
+    state.employees.map(e=>`<option value="${e.id}" ${state.filterEmployee===e.id?'selected':''}>${escapeHtml(e.name)}</option>`).join('');
+
+  let recs = [...state.records].reverse();
+  if(state.filterEmployee !== 'all') recs = recs.filter(r=>r.employeeId===state.filterEmployee);
+
+  return `
+    <div class="card-row" style="margin-bottom:14px; gap:8px;">
+      <select onchange="state.filterEmployee=this.value; render();" style="flex:1; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--paper); font-size:13px;">
+        ${filterOpts}
+      </select>
+      <button class="btn btn-ghost btn-sm" style="margin:0;" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+
+    ${recs.length===0 ? `<div class="empty">Nenhum registro encontrado.</div>` :
+      recs.map(r=>`
+      <div class="card" onclick="openRecord('${r.id}')" style="cursor:pointer;">
+        <div class="card-row">
+          ${r.photo ? `<img class="record-photo" src="${r.photo}">` : `<div class="avatar-fallback" style="width:38px;height:38px;font-size:13px;">${initials(r.employeeName)}</div>`}
+          <div style="flex:1;">
+            <div class="card-title" style="font-size:14px;">${escapeHtml(r.employeeName)}</div>
+            <div class="card-meta">${fmtDate(r.timestamp)} · ${fmtTime(r.timestamp)}</div>
+          </div>
+          <span class="pill ${r.type==='entrada'?'pill-entrada':'pill-saida'}">${r.type==='entrada'?'Entrada':'Saída'}</span>
+        </div>
+      </div>
+      `).join('')
+    }
+  `;
+}
+
+function openRecord(id){
+  state.openRecordId = id;
+  go('recordDetail');
+}
+
+function renderRecordDetail(){
+  const r = state.records.find(x=>x.id===state.openRecordId);
+  if(!r) return renderAdmin();
+  const mapsUrl = (r.lat!=null) ? `https://www.google.com/maps?q=${r.lat},${r.lng}` : null;
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+    <span class="backlink" onclick="state.adminTab='registros'; go('admin')">Voltar</span>
+  </div>
+  <div class="screen">
+    <div class="eyebrow">Registro</div>
+    <h1 class="title">${escapeHtml(r.employeeName)}</h1>
+
+    <div class="ticket-wrap">
+      <div class="ticket">
+        <div class="stamp ${r.type}">${r.type==='entrada'?'Entrada':'Saída'}</div>
+        ${r.photo ? `<img class="ticket-photo" src="${r.photo}">` : ''}
+        <div class="ticket-row"><span class="ticket-label">Data</span><span>${fmtDate(r.timestamp)}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Hora</span><span>${fmtTime(r.timestamp)}</span></div>
+        <div class="ticket-row"><span class="ticket-label">Local</span><span style="word-break:break-word; text-align:right; max-width:60%;">${escapeHtml(r.locationLabel || '—')}</span></div>
+        ${r.lat!=null ? `<div class="ticket-row"><span class="ticket-label">Coordenadas</span><span>${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}</span></div>`:''}
+        <div class="ticket-row"><span class="ticket-label">Verificação</span><span>${r.verifyMethod || 'não verificada'}</span></div>
+        <div class="ticket-row"><span class="ticket-label">ID</span><span>${r.id}</span></div>
+      </div>
+    </div>
+
+    ${mapsUrl ? `<a class="btn btn-ghost" href="${mapsUrl}" target="_blank" style="text-decoration:none; justify-content:center;"><span>🗺️ Abrir no mapa</span></a>` : ''}
+    <button class="btn btn-rust" onclick="deleteRecord('${r.id}')">
+      <span>Excluir registro</span><span>🗑</span>
+    </button>
+  </div>
+  `;
+}
+async function deleteRecord(id){
+  if(!confirm('Excluir este registro permanentemente?')) return;
+  state.records = state.records.filter(r=>r.id!==id);
+  await setData('records', state.records);
+  state.adminTab = 'registros';
+  go('admin');
+}
+
+function exportCSV(){
+  let recs = [...state.records];
+  if(state.filterEmployee !== 'all') recs = recs.filter(r=>r.employeeId===state.filterEmployee);
+  const header = ['Funcionario','Tipo','Data','Hora','Latitude','Longitude','Local','Verificacao','ID'];
+  const rows = recs.map(r=>[
+    r.employeeName, r.type, fmtDate(r.timestamp), fmtTime(r.timestamp),
+    r.lat ?? '', r.lng ?? '', (r.locationLabel||'').replace(/,/g,';'), r.verifyMethod || 'nao verificado', r.id
+  ]);
+  const csv = [header, ...rows].map(row=>row.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'pontocerto_registros.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ----- Funcionários tab ----- */
+function renderFuncionariosTab(){
+  return `
+    ${state.employees.length===0 ? `<div class="empty">Nenhum funcionário cadastrado.<br>Toque no botão + para adicionar.</div>` :
+      state.employees.map(e=>`
+      <div class="card">
+        <div class="card-row">
+          ${e.photo ? `<img class="avatar" src="${e.photo}">` : `<div class="avatar-fallback">${initials(e.name)}</div>`}
+          <div style="flex:1;">
+            <div class="card-title">${escapeHtml(e.name)}</div>
+            <div class="card-meta">
+              ${e.credentialId ? '🔐 biometria ok' : '⚠ sem biometria'}
+              ${e.nfcId ? ' · 📡 NFC ok' : ' · sem NFC'}
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin:0;" onclick="deleteEmployee('${e.id}')">🗑</button>
+        </div>
+      </div>
+      `).join('')
+    }
+  `;
+}
+async function deleteEmployee(id){
+  if(!confirm('Remover este funcionário? Os registros já feitos serão mantidos.')) return;
+  state.employees = state.employees.filter(e=>e.id!==id);
+  await setData('employees', state.employees);
+  render();
+}
+
+/* ----- Config tab ----- */
+function renderConfigTab(){
+  return `
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px;">Alterar PIN do administrador</div>
+    <label>Novo PIN</label>
+    <input type="password" id="newPin" inputmode="numeric" placeholder="Novo PIN" maxlength="8">
+    <button class="btn btn-primary" onclick="changePin()">
+      <span>Salvar novo PIN</span><span>→</span>
+    </button>
+    <div id="pinSaveMsg" class="tiny status-text ok"></div>
+  </div>
+
+  <div class="helpbox">
+    <b>Sobre NFC e biometria:</b> este app usa as APIs nativas do navegador (Web NFC e WebAuthn) para acionar o leitor NFC e o sensor de digital/rosto real do aparelho. Para funcionarem por completo, abra este app direto no Chrome do Android (HTTPS), fora de um navegador embutido. A câmera e o GPS funcionam normalmente na maioria dos contextos.
+  </div>
+  `;
+}
+async function changePin(){
+  const val = document.getElementById('newPin').value.trim();
+  if(val.length<4){ document.getElementById('pinSaveMsg').textContent='O PIN deve ter ao menos 4 dígitos.'; document.getElementById('pinSaveMsg').className='tiny status-text err'; return; }
+  state.config.adminPin = val;
+  await setData('config', state.config);
+  document.getElementById('pinSaveMsg').textContent='PIN atualizado!';
+  document.getElementById('pinSaveMsg').className='tiny status-text ok';
+  document.getElementById('newPin').value='';
+}
+
+/* ================= ENROLL FLOW (cadastro de funcionário) ================= */
+function startEnroll(){
+  state.enroll = { name:'', photo:null, credentialId:null, nfcId:null };
+  go('enroll');
+}
+function renderEnroll(){
+  const e = state.enroll;
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> PontoCerto</div>
+    <span class="backlink" onclick="state.adminTab='funcionarios'; go('admin')">Cancelar</span>
+  </div>
+  <div class="screen">
+    <div class="eyebrow">Novo funcionário</div>
+    <h1 class="title">Cadastro</h1>
+    <p class="sub">Preencha os dados e configure a verificação biométrica e/ou NFC deste funcionário.</p>
+
+    <label>Nome completo</label>
+    <input type="text" id="empName" placeholder="Ex: João da Silva" value="${escapeHtml(e.name)}" oninput="state.enroll.name=this.value">
+
+    <label>Foto de referência</label>
+    <video id="enrollVideo" autoplay playsinline muted></video>
+    <canvas id="enrollCanvas"></canvas>
+    <div id="enroll-cam-status" class="tiny" style="margin-bottom:10px;"></div>
+    ${e.photo ? `<img src="${e.photo}" class="ticket-photo" style="margin-bottom:10px;">` : ''}
+    <button class="btn btn-ghost btn-sm" onclick="captureEnrollPhoto()">📸 Capturar foto</button>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title" style="margin-bottom:6px;">🔐 Biometria (digital / facial)</div>
+      <div class="card-meta" style="margin-bottom:10px;">${e.credentialId ? 'Cadastrada com sucesso ✅' : 'Ainda não cadastrada'}</div>
+      <button class="btn btn-dark btn-sm" onclick="registerBiometric()">Cadastrar biometria deste aparelho</button>
+      <div id="bio-msg" class="tiny"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">📡 Crachá NFC</div>
+      <div class="card-meta" style="margin-bottom:10px;">${e.nfcId ? 'Cadastrado: '+e.nfcId : 'Ainda não cadastrado'}</div>
+      <button class="btn btn-dark btn-sm" onclick="registerNfc()">Aproximar crachá para cadastrar</button>
+      <div id="nfc-msg" class="tiny"></div>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:10px;" onclick="saveEmployee()">
+      <span>Salvar funcionário</span><span>→</span>
+    </button>
+  </div>
+  `;
+}
+let enrollStream = null;
+function afterRenderEnroll(){
+  const video = document.getElementById('enrollVideo');
+  const status = document.getElementById('enroll-cam-status');
+  navigator.mediaDevices.getUserMedia({ video:{facingMode:'user'}, audio:false })
+    .then(stream=>{ enrollStream = stream; video.srcObject = stream; })
+    .catch(err=>{ status.textContent = 'Câmera indisponível: ' + err.message; status.className='tiny status-text err'; });
+}
+function captureEnrollPhoto(){
+  const video = document.getElementById('enrollVideo');
+  const canvas = document.getElementById('enrollCanvas');
+  const size = 320;
+  canvas.width=size; canvas.height=size;
+  const ctx = canvas.getContext('2d');
+  const vw=video.videoWidth, vh=video.videoHeight;
+  const side = Math.min(vw,vh);
+  ctx.drawImage(video,(vw-side)/2,(vh-side)/2,side,side,0,0,size,size);
+  state.enroll.photo = canvas.toDataURL('image/jpeg',0.6);
+  if(enrollStream){ enrollStream.getTracks().forEach(t=>t.stop()); enrollStream=null; }
+  render();
+}
+async function registerBiometric(){
+  const msg = document.getElementById('bio-msg');
+  if(!state.enroll.name.trim()){ msg.textContent='Preencha o nome antes.'; msg.className='tiny status-text err'; return; }
+  if(!window.PublicKeyCredential){ msg.textContent='WebAuthn não suportado neste navegador.'; msg.className='tiny status-text err'; return; }
+  msg.textContent = 'Siga a instrução do aparelho (digital/rosto)…';
+  msg.className='tiny';
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({
+      publicKey:{
+        challenge,
+        rp:{ name:'PontoCerto' },
+        user:{ id:userId, name: state.enroll.name, displayName: state.enroll.name },
+        pubKeyCredParams:[ {type:'public-key', alg:-7}, {type:'public-key', alg:-257} ],
+        authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required' },
+        timeout: 60000
+      }
+    });
+    state.enroll.credentialId = bufToB64(cred.rawId);
+    msg.textContent = 'Biometria cadastrada com sucesso!';
+    msg.className = 'tiny status-text ok';
+    render();
+  }catch(err){
+    msg.textContent = 'Erro: ' + err.message;
+    msg.className = 'tiny status-text err';
+  }
+}
+async function registerNfc(){
+  const msg = document.getElementById('nfc-msg');
+  if(!('NDEFReader' in window)){ msg.textContent='Web NFC não suportado neste navegador/contexto.'; msg.className='tiny status-text err'; return; }
+  try{
+    msg.textContent = 'Aproxime o crachá…';
+    const reader = new NDEFReader();
+    await reader.scan();
+    reader.onreading = (event)=>{
+      state.enroll.nfcId = event.serialNumber;
+      msg.textContent = 'Crachá cadastrado: ' + event.serialNumber;
+      msg.className = 'tiny status-text ok';
+      render();
+    };
+  }catch(err){
+    msg.textContent = 'Erro NFC: ' + err.message;
+    msg.className = 'tiny status-text err';
+  }
+}
+async function saveEmployee(){
+  const name = state.enroll.name.trim();
+  if(!name){ alert('Digite o nome do funcionário.'); return; }
+  if(enrollStream){ enrollStream.getTracks().forEach(t=>t.stop()); enrollStream=null; }
+  state.employees.push({
+    id: uid(),
+    name,
+    photo: state.enroll.photo,
+    credentialId: state.enroll.credentialId,
+    nfcId: state.enroll.nfcId
+  });
+  await setData('employees', state.employees);
+  state.adminTab = 'funcionarios';
+  go('admin');
+}
+
+/* ================= INIT ================= */
+loadAll().then(render);
+</script>
+</body>
+</html>
